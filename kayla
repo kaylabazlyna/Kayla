@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rayhan's Day</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Bubblegum+Sans&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy-dark: #0f172a;
+        --navy-bright: #1e293b;
+        --accent: #38bdf8;
+        --white: #ffffff;
+        --red: #ef4444;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: var(--navy-dark);
+        color: var(--white);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        text-align: center;
+      }
+
+      #flash-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: white;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 9999;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 400px;
+        padding: 20px;
+        position: relative;
+        max-height: 95vh;
+        overflow-y: auto;
+      }
+
+      .container::-webkit-scrollbar {
+        display: none;
+      }
+
+      .step {
+        display: none;
+        animation: slideIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .step.active {
+        display: block;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: scale(0.8) translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px) rotate(-5deg);
+        }
+        75% {
+          transform: translateX(5px) rotate(5deg);
+        }
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes flashAnim {
+        0% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes smokeUp {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 0.8;
+        }
+        100% {
+          transform: translateY(-80px) scale(3);
+          opacity: 0;
+        }
+      }
+
+      .anim-shake {
+        animation: shake 0.3s infinite;
+        display: inline-block;
+      }
+      .anim-float {
+        animation: float 3s ease-in-out infinite;
+        display: inline-block;
+      }
+      .anim-pulse {
+        animation: pulse 1.5s ease-in-out infinite;
+        display: inline-block;
+      }
+
+      h1 {
+        font-family: "Bubblegum Sans", cursive;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+      p {
+        color: #cbd5e1;
+        margin-bottom: 20px;
+        font-weight: 500;
+      }
+
+      .btn {
+        background-color: var(--red);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 50px;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin: 5px;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+      }
+
+      .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+      }
+      .btn:active {
+        transform: scale(0.95);
+      }
+      .btn-white {
+        background-color: var(--white);
+        color: var(--navy-dark);
+        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+      }
+      .btn-next {
+        background-color: var(--red);
+        border-radius: 5px;
+        padding: 5px 15px;
+        font-size: 0.8rem;
+      }
+
+      .emoji-large {
+        font-size: 80px;
+        margin-bottom: 20px;
+      }
+
+      /* Polaroid */
+      .polaroid {
+        background: white;
+        padding: 12px;
+        padding-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        transform: rotate(-2deg);
+        margin: 15px auto;
+        position: relative;
+        max-width: 250px;
+      }
+
+      .polaroid img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border: 1px solid #eee;
+      }
+
+      .polaroid span {
+        color: #333;
+        font-family: "Bubblegum Sans", cursive;
+        font-size: 1.1rem;
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+      }
+
+      /* PHOTO BOX STYLE */
+      .photobox-strip {
+        background: #ffffff;
+        padding: 10px;
+        width: 200px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+        position: relative;
+        transform: rotate(1deg);
+      }
+
+      .photobox-img {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+        border: 1px solid #eee;
+      }
+
+      .photobox-footer {
+        color: #333;
+        font-family: "Bubblegum Sans", cursive;
+        font-size: 12px;
+        margin-top: 5px;
+        padding-bottom: 10px;
+      }
+
+      /* Cake & Candle */
+      .cake-container {
+        position: relative;
+        display: inline-block;
+        margin: 20px 0;
+      }
+      .candle {
+        width: 10px;
+        height: 30px;
+        background: #fbbf24;
+        position: absolute;
+        top: -25px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 3px;
+        z-index: 2;
+      }
+      .flame {
+        width: 8px;
+        height: 12px;
+        background: #f59e0b;
+        border-radius: 50% 50% 20% 20%;
+        position: absolute;
+        top: -10px;
+        left: 1px;
+        animation: flicker 0.1s infinite;
+        box-shadow: 0 0 10px #f59e0b;
+      }
+      .smoke {
+        position: absolute;
+        top: -25px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 20px;
+        background: rgba(203, 213, 225, 0.8);
+        border-radius: 50%;
+        display: none;
+        filter: blur(8px);
+      }
+      .smoke-active {
+        display: block;
+        animation: smokeUp 2s forwards;
+      }
+
+      @keyframes flicker {
+        0%,
+        100% {
+          transform: scale(1) rotate(-2deg);
+        }
+        50% {
+          transform: scale(1.1) rotate(2deg);
+          opacity: 0.9;
+        }
+      }
+
+      /* Gift Grid */
+      .gift-grid {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-top: 20px;
+      }
+      .gift-item {
+        background: var(--navy-bright);
+        padding: 20px;
+        flex: 1;
+        max-width: 100px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        font-size: 2rem;
+        transition: all 0.3s;
+      }
+      .gift-item:hover {
+        transform: scale(1.1) translateY(-5px);
+        background: var(--accent);
+      }
+
+      /* Kotak Surat */
+      .letter-box {
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid var(--accent);
+        padding: 25px;
+        border-radius: 20px;
+        text-align: left;
+        line-height: 1.6;
+        font-size: 0.9rem;
+      }
+
+      /* Spotify Player Wrapper */
+      .spotify-container {
+        margin-top: 20px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="flash-overlay"></div>
+
+    <div class="container">
+      <!-- STEP 0: Pertanyaan Awal -->
+      <div class="step active" id="step0">
+        <div class="emoji-large anim-pulse" style="font-size: 60px">❤️</div>
+        <p>This site is special to mr rayhan,<br />are you mr rayhan ?</p>
+        <button class="btn btn-white" onclick="nextStep(2)">Yes</button>
+        <button class="btn btn-white" onclick="nextStep('angry')">No</button>
+      </div>
+
+      <!-- STEP ANGRY -->
+      <div class="step" id="step-angry">
+        <div class="emoji-large anim-shake">😠</div>
+        <h1 style="color: var(--red)">WHY ARE YOU HERE !?</h1>
+        <p>Go away !!</p>
+        <button class="btn" onclick="nextStep(0)">Back</button>
+      </div>
+
+      <!-- STEP 2: Mahkota -->
+      <div class="step" id="step2">
+        <p>
+          Finally, this man is here!<br />Please take this crown, King.<br />It's
+          your special day!
+        </p>
+        <div class="emoji-large anim-float">👑</div>
+        <button class="btn" onclick="nextStep(3)">Take</button>
+      </div>
+
+      <!-- STEP 3: Kamera -->
+      <div class="step" id="step3">
+        <p>
+          Wow, looks good on you<br />
+          Get ready to take a picture !!
+        </p>
+        <div class="emoji-large anim-pulse">📸</div>
+        <br />
+        <button class="btn" onclick="takePicture()">See the Picture</button>
+      </div>
+
+      <!-- STEP 4: Polaroid -->
+      <div class="step" id="step4">
+        <div style="text-align: right; margin-bottom: 10px">
+          <button class="btn-next" onclick="nextStep(5)">Next</button>
+        </div>
+        <div class="polaroid">
+          <img src="rayhan.jpeg" alt="Rayhan" />
+          <span> MY FINESHYTT !!</span>
+        </div>
+      </div>
+
+      <!-- STEP 5: Make a Wish -->
+      <div class="step" id="step5">
+        <div style="text-align: right; margin-bottom: 10px">
+          <button class="btn-next" onclick="nextStep(6)">Next</button>
+        </div>
+        <p>Now It's Time To<br />Make A Wish !!</p>
+        <div class="cake-container anim-float">
+          <div class="smoke" id="smoke"></div>
+          <div class="candle" id="candle">
+            <div class="flame" id="flame"></div>
+          </div>
+          <span style="font-size: 80px">🎂</span>
+        </div>
+        <br />
+        <button class="btn" onclick="blowCandle()" id="blowBtn">
+          Blow The Candle
+        </button>
+      </div>
+
+      <!-- STEP 6: Yeayy HBD -->
+      <div class="step" id="step6">
+        <div style="text-align: right; margin-bottom: 10px">
+          <button class="btn-next" onclick="nextStep(7)">Next</button>
+        </div>
+        <h1 style="color: var(--red); font-size: 2.5rem">Yeayy !</h1>
+        <h1>Happy Birthday !</h1>
+        <div class="emoji-large anim-pulse">🎂</div>
+      </div>
+
+      <!-- STEP 7: Menu Kado -->
+      <div class="step" id="step7">
+        <p>
+          I have a special gift for you.<br />you can choose which one you want
+          to.
+        </p>
+        <div class="gift-grid">
+          <div class="gift-item anim-pulse" onclick="nextStep('letter')">
+            💌
+          </div>
+          <div
+            class="gift-item anim-pulse"
+            style="animation-delay: 0.1s"
+            onclick="nextStep('music')"
+          >
+            🎵
+          </div>
+          <div
+            class="gift-item anim-pulse"
+            style="animation-delay: 0.2s"
+            onclick="nextStep('gallery')"
+          >
+            📷
+          </div>
+        </div>
+        <p style="margin-top: 25px; font-size: 0.8rem; opacity: 0.6">
+          Click one
+        </p>
+      </div>
+
+      <!-- STEP PHOTOBOX -->
+      <div class="step" id="step-gallery">
+        <div style="text-align: right; margin-bottom: 15px">
+          <button class="btn-next" onclick="nextStep(7)">Back</button>
+        </div>
+        <div class="photobox-strip anim-float">
+          <img src="a .jpeg" alt="Photo 1" class="photobox-img" />
+          <img src="b .jpeg" alt="Photo 2" class="photobox-img" />
+          <img src="c .jpeg" alt="Photo 3" class="photobox-img" />
+          <div class="photobox-footer">❤️❤️❤️</div>
+        </div>
+      </div>
+
+      <!-- STEP LETTER -->
+      <div class="step" id="step-letter">
+        <div style="text-align: right; margin-bottom: 10px">
+          <button class="btn-next" onclick="nextStep(7)">Back</button>
+        </div>
+        <div class="letter-box">
+          <p>Happy new year and happiest birthday, Rayhan.</p>
+          <br />
+          <p>
+            Selamat bertambah usia yaa anak kecil, may your day filled with full
+            of love.
+          </p>
+          <br />
+          <p>
+            Doa baik selalu untuk anak baik, dan Hopefully we can share another
+            December 29 together.
+          </p>
+          <br />
+          <p>Enjoy your birthday, Rayhan.</p>
+        </div>
+      </div>
+
+      <!-- STEP MUSIC: Spotify Player -->
+      <div class="step" id="step-music">
+        <div style="text-align: right; margin-bottom: 10px">
+          <button class="btn-next" onclick="nextStep(7)">Back</button>
+        </div>
+        <div class="emoji-large anim-float" style="font-size: 60px">🎵</div>
+        <p>Now Playing</p>
+        <h2 style="color: var(--accent); margin-bottom: 10px">
+          I'd Like to Watch You Sleeping
+        </h2>
+        <p style="font-size: 0.8rem; opacity: 0.6; margin-bottom: 5px">
+          Sal Priadi
+        </p>
+        <p style="font-size: 0.7rem; color: var(--accent)">
+          Klik play di Spotify player ya 💙
+        </p>
+
+        <div class="spotify-container">
+          <iframe
+            style="border-radius: 12px"
+            src="https://open.spotify.com/embed/track/0Y7dCFSIdB9vJ8nnVIAfuv"
+            width="100%"
+            height="152"
+            frameborder="0"
+            allowfullscreen=""
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function nextStep(stepNumber) {
+        document.querySelectorAll(".step").forEach((step) => {
+          step.classList.remove("active");
+        });
+
+        const target =
+          typeof stepNumber === "string"
+            ? "step-" + stepNumber
+            : "step" + stepNumber;
+        const targetElement = document.getElementById(target);
+        if (targetElement) targetElement.classList.add("active");
+      }
+
+      function takePicture() {
+        const flash = document.getElementById("flash-overlay");
+        flash.style.animation = "none";
+        flash.offsetHeight;
+        flash.style.animation = "flashAnim 0.5s ease-out";
+
+        setTimeout(() => {
+          nextStep(4);
+        }, 300);
+      }
+
+      function blowCandle() {
+        const flame = document.getElementById("flame");
+        const smoke = document.getElementById("smoke");
+        const btn = document.getElementById("blowBtn");
+
+        flame.style.display = "none";
+        smoke.classList.add("smoke-active");
+
+        btn.innerText = "Sudah Ditiup! ✨";
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        btn.style.backgroundColor = "#64748b";
+      }
+    </script>
+  </body>
+</html>
